@@ -1,6 +1,10 @@
 # ==============================================================================
 # 15_feature_analysis.R - Analisis Korelasi, Redundansi (VIF), Pasangan Sulit,
 #                         Reduksi Fitur, dan Ablasi Kelompok Morfologi
+# REVISI: (1) fungsi helper dipindah ke 00_common.R (aman di Windows multi-core)
+#         (2) peringkat Top-8 dihitung DI DALAM lipatan (tanpa kebocoran)
+#         (3) gamma SVM disetarakan antar skenario fitur
+#         (4) ablasi dievaluasi dengan CV (mean +- SD) selain hold-out
 # ==============================================================================
 source("00_common.R")
 pkg_needed(c("caret", "naivebayes", "e1071", "randomForest", "xgboost", "ggplot2", "reshape2"))
@@ -94,13 +98,16 @@ pair_diff_df <- pair_diff_df[order(pair_diff_df$Pasangan, pair_diff_df$Abs_Cohen
 rownames(pair_diff_df) <- NULL
 write.csv(pair_diff_df, file.path(out, "pasangan_kelas_sulit.csv"), row.names = FALSE)
 
+
 # ------------------------------------------------------------------------------
-# 3. REDUKSI FITUR (Sesuai Bagian 11: Filter Korelasi, PCA 95%, Top-K Importance)
-#    Diuji pada SVM, XGBoost, KNN, dan Naive Bayes
+# 3. REDUKSI FITUR: Semua 16, Filter Korelasi (|r|>0,95), PCA 95%, Top-8 Importance
+#    Diuji pada NB, KNN, SVM, XGBoost dengan hiperparameter terpilih (tanpa tuning ulang).
+#    Seluruh transformasi dipasang HANYA pada data latih tiap lipatan.
 # ------------------------------------------------------------------------------
 target_models <- c("Naive Bayes", "KNN", "SVM", "XGBoost")
 param_file <- file.path(OUT_ROOT, "tuning", "parameter_terpilih.csv")
 params_df <- if (file.exists(param_file)) read.csv(param_file, stringsAsFactors = FALSE) else NULL
+if (is.null(params_df)) warning("parameter_terpilih.csv tidak ditemukan; memakai parameter cadangan.")
 
 get_model_param <- function(nm) {
   if (!is.null(params_df) && nm %in% params_df$Model) {
@@ -113,38 +120,6 @@ get_model_param <- function(nm) {
          "XGBoost"     = list(eta = 0.1, max_depth = 6L, subsample = 0.8, colsample_bytree = 0.8, nrounds = 100L))
 }
 
-# Transformasi fitur yang dipasang HANYA pada x_tr lalu diterapkan ke x_va/x_te
-prep_feature_view <- function(mode_red, x_tr, x_ev, sc_type) {
-  if (mode_red == "1_Semua_Fitur_16") {
-    sc <- fit_scaler(x_tr, sc_type)
-    return(list(tr = apply_scaler(x_tr, sc), ev = apply_scaler(x_ev, sc), n_feat = ncol(x_tr)))
-  }
-  if (mode_red == "2_Filter_Korelasi_095") {
-    drop_idx <- caret::findCorrelation(cor(x_tr), cutoff = 0.95)
-    keep <- if (length(drop_idx) > 0) names(x_tr)[-drop_idx] else names(x_tr)
-    sc <- fit_scaler(x_tr[, keep, drop = FALSE], sc_type)
-    return(list(tr = apply_scaler(x_tr[, keep, drop = FALSE], sc),
-                ev = apply_scaler(x_ev[, keep, drop = FALSE], sc),
-                n_feat = length(keep)))
-  }
-  if (mode_red == "3_PCA_95_Varians") {
-    pca <- prcomp(x_tr, center = TRUE, scale. = TRUE)
-    cum_var <- cumsum(pca$sdev^2) / sum(pca$sdev^2)
-    n_pc <- which(cum_var >= 0.95)[1]
-    tr_pc <- as.data.frame(pca$x[, seq_len(n_pc), drop = FALSE])
-    ev_pc <- as.data.frame(predict(pca, newdata = x_ev)[, seq_len(n_pc), drop = FALSE])
-    sc <- fit_scaler(tr_pc, sc_type)
-    return(list(tr = apply_scaler(tr_pc, sc), ev = apply_scaler(ev_pc, sc), n_feat = n_pc))
-  }
-  if (mode_red == "4_Top8_Permutation_Imp") {
-    top8 <- names(sort(perm_imp, decreasing = TRUE))[1:8]
-    sc <- fit_scaler(x_tr[, top8, drop = FALSE], sc_type)
-    return(list(tr = apply_scaler(x_tr[, top8, drop = FALSE], sc),
-                ev = apply_scaler(x_ev[, top8, drop = FALSE], sc),
-                n_feat = 8L))
-  }
-}
-
 red_modes <- c("1_Semua_Fitur_16", "2_Filter_Korelasi_095", "3_PCA_95_Varians", "4_Top8_Permutation_Imp")
 red_rows  <- list()
 
@@ -155,23 +130,18 @@ for (md in red_modes) {
 
     cv_res <- run_parallel(active_folds, function(fid) {
       tr_i <- fo$train_idx[[fid]]; va_i <- fo$val_idx[[fid]]
-      vw <- prep_feature_view(md, X_tr_raw[tr_i, ], X_tr_raw[va_i, ], sc_type)
-      # Pada PCA / subset fitur, gamma SVM perlu disesuaikan bila terlalu besar/kecil
-      p_use <- p_list
-      if (nm == "SVM" && md == "3_PCA_95_Varians") {
-        p_use$gamma <- estimate_rbf_gamma(vw$tr, seed = SEED_TUNE)
-      }
-      fp <- fit_predict_model(nm, p_use, vw$tr, y_tr[tr_i], vw$ev, sp$kelas, seed = SEED_SPLIT)
+      xtr <- X_tr_raw[tr_i, , drop = FALSE]; ytr <- y_tr[tr_i]
+      vw <- prep_feature_view(md, xtr, ytr, X_tr_raw[va_i, , drop = FALSE], sc_type)
+      p_use <- if (nm == "SVM") adapt_svm_params(p_list, vw$tr, xtr, sc_type) else p_list
+      fp <- fit_predict_model(nm, p_use, vw$tr, ytr, vw$ev, sp$kelas, seed = SEED_SPLIT)
       ev <- eval_metrics(fp$pred, y_tr[va_i], sp$kelas)
       data.frame(Akurasi = ev$akurasi, Macro_F1 = ev$macro_f1, n_feat = vw$n_feat)
-    }, export_vars = c("md", "nm", "sc_type", "p_list", "X_tr_raw", "y_tr", "fo", "sp", "perm_imp"))
+    }, export_vars = c("md", "nm", "sc_type", "p_list", "X_tr_raw", "y_tr", "fo", "sp"))
 
     cv_df <- do.call(rbind, cv_res)
-    vw_te <- prep_feature_view(md, X_tr_raw, X_te_raw, sc_type)
-    p_te  <- p_list
-    if (nm == "SVM" && md == "3_PCA_95_Varians") {
-      p_te$gamma <- estimate_rbf_gamma(vw_te$tr, seed = SEED_TUNE)
-    }
+
+    vw_te <- prep_feature_view(md, X_tr_raw, y_tr, X_te_raw, sc_type)
+    p_te  <- if (nm == "SVM") adapt_svm_params(p_list, vw_te$tr, X_tr_raw, sc_type) else p_list
     fp_te <- fit_predict_model(nm, p_te, vw_te$tr, y_tr, vw_te$ev, sp$kelas, seed = SEED_SPLIT)
     ev_te <- eval_metrics(fp_te$pred, y_te, sp$kelas)
 
@@ -189,17 +159,23 @@ for (md in red_modes) {
       Waktu_Total_dtk  = round(fp_te$train_time + fp_te$pred_time, 3),
       stringsAsFactors = FALSE
     )
-    cat(sprintf("[REDUKSI] %-22s | %-12s (p=%2d) | Holdout Acc: %6.2f%% | Macro-F1: %6.2f%%\n",
-                md, nm, vw_te$n_feat, ev_te$akurasi, ev_te$macro_f1))
+    cat(sprintf("[REDUKSI] %-22s | %-12s (p=%2d) | CV Macro-F1: %6.2f%% | Holdout Acc: %6.2f%%\n",
+                md, nm, vw_te$n_feat, mean(cv_df$Macro_F1), ev_te$akurasi))
   }
 }
 
 reduksi_df <- do.call(rbind, red_rows)
 rownames(reduksi_df) <- NULL
+# Selisih terhadap model yang memakai seluruh 16 fitur (per model)
+base <- reduksi_df[reduksi_df$Skenario_Reduksi == "1_Semua_Fitur_16", c("Model", "CV_Macro_F1_Mean", "Holdout_Akurasi")]
+reduksi_df$Delta_CV_MacroF1_vs16  <- round(reduksi_df$CV_Macro_F1_Mean -
+                                             base$CV_Macro_F1_Mean[match(reduksi_df$Model, base$Model)], 2)
+reduksi_df$Delta_Holdout_Akurasi_vs16 <- round(reduksi_df$Holdout_Akurasi -
+                                                 base$Holdout_Akurasi[match(reduksi_df$Model, base$Model)], 2)
 write.csv(reduksi_df, file.path(out, "reduksi_fitur.csv"), row.names = FALSE)
 
 # ------------------------------------------------------------------------------
-# 4. ABLASI KELOMPOK FITUR MORFOLOGI (Sesuai Subbab 2.1 Artikel)
+# 4. ABLASI KELOMPOK FITUR MORFOLOGI (CV + hold-out)
 # ------------------------------------------------------------------------------
 grp_dimensi  <- c("Area", "Perimeter", "MajorAxisLength", "MinorAxisLength", "ConvexArea", "EquivDiameter")
 grp_geometri <- c("AspectRation", "Eccentricity", "Extent", "Solidity", "roundness", "Compactness")
@@ -224,14 +200,29 @@ for (ab_nm in names(ablation_sets)) {
     sc_type <- if (nm == "SVM") "minmax" else "none"
     p_list  <- get_model_param(nm)
 
+    cv_res <- run_parallel(active_folds, function(fid) {
+      tr_i <- fo$train_idx[[fid]]; va_i <- fo$val_idx[[fid]]
+      xtr <- X_tr_raw[tr_i, , drop = FALSE]; ytr <- y_tr[tr_i]
+      sc  <- fit_scaler(xtr[, cols, drop = FALSE], sc_type)
+      a_tr <- apply_scaler(xtr[, cols, drop = FALSE], sc)
+      a_va <- apply_scaler(X_tr_raw[va_i, cols, drop = FALSE], sc)
+      p_use <- if (nm == "SVM") adapt_svm_params(p_list, a_tr, xtr, sc_type) else p_list
+      fp <- fit_predict_model(nm, p_use, a_tr, ytr, a_va, sp$kelas, seed = SEED_SPLIT)
+      ev <- eval_metrics(fp$pred, y_tr[va_i], sp$kelas)
+      tb <- ev$cm$table
+      data.frame(Akurasi = ev$akurasi, Macro_F1 = ev$macro_f1,
+                 Err_DS = tb["SIRA", "DERMASON"] + tb["DERMASON", "SIRA"],
+                 Err_BC = tb["CALI", "BARBUNYA"] + tb["BARBUNYA", "CALI"])
+    }, export_vars = c("cols", "nm", "sc_type", "p_list", "X_tr_raw", "y_tr", "fo", "sp"))
+    cv_df <- do.call(rbind, cv_res)
+
     sc <- fit_scaler(X_tr_raw[, cols, drop = FALSE], sc_type)
     xtr_s <- apply_scaler(X_tr_raw[, cols, drop = FALSE], sc)
     xte_s <- apply_scaler(X_te_raw[, cols, drop = FALSE], sc)
-
-    fp <- fit_predict_model(nm, p_list, xtr_s, y_tr, xte_s, sp$kelas, seed = SEED_SPLIT)
+    p_te  <- if (nm == "SVM") adapt_svm_params(p_list, xtr_s, X_tr_raw, sc_type) else p_list
+    fp <- fit_predict_model(nm, p_te, xtr_s, y_tr, xte_s, sp$kelas, seed = SEED_SPLIT)
     ev <- eval_metrics(fp$pred, y_te, sp$kelas)
 
-    # Catat juga khusus kesalahan pada pasangan DERMASON-SIRA & BARBUNYA-CALI
     tb <- ev$cm$table
     err_ds <- tb["SIRA", "DERMASON"] + tb["DERMASON", "SIRA"]
     err_bc <- tb["CALI", "BARBUNYA"] + tb["BARBUNYA", "CALI"]
@@ -241,14 +232,19 @@ for (ab_nm in names(ablation_sets)) {
       Skenario_Ablasi = ab_nm,
       Jumlah_Fitur = length(cols),
       Model = nm,
+      CV_Akurasi_Mean  = round(mean(cv_df$Akurasi), 2),
+      CV_Macro_F1_Mean = round(mean(cv_df$Macro_F1), 2),
+      CV_Macro_F1_SD   = round(sd(cv_df$Macro_F1), 2),
+      CV_Salah_Dermason_Sira_per_Lipatan = round(mean(cv_df$Err_DS), 2),
+      CV_Salah_Barbunya_Cali_per_Lipatan = round(mean(cv_df$Err_BC), 2),
       Holdout_Akurasi  = round(ev$akurasi, 2),
       Holdout_Macro_F1 = round(ev$macro_f1, 2),
-      Salah_Dermason_Sira = as.integer(err_ds),
-      Salah_Barbunya_Cali = as.integer(err_bc),
+      Holdout_Salah_Dermason_Sira = as.integer(err_ds),
+      Holdout_Salah_Barbunya_Cali = as.integer(err_bc),
       stringsAsFactors = FALSE
     )
-    cat(sprintf("[ABLASI] %-24s | %-8s | Acc: %6.2f%% | Macro-F1: %6.2f%% | Err DS=%d, BC=%d\n",
-                ab_nm, nm, ev$akurasi, ev$macro_f1, err_ds, err_bc))
+    cat(sprintf("[ABLASI] %-24s | %-8s | CV Macro-F1: %6.2f%% | Holdout Acc: %6.2f%% | Err DS=%d, BC=%d\n",
+                ab_nm, nm, mean(cv_df$Macro_F1), ev$akurasi, err_ds, err_bc))
   }
 }
 

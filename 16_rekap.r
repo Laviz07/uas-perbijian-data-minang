@@ -1,10 +1,10 @@
 # ==============================================================================
-# 06_rekap.R - Uji Keseragaman Data & Rekap Tabel Siap Tempel ke Artikel
+# 16_rekap.R - Uji Keseragaman Data & Rekap Tabel Siap Tempel ke Artikel
 # ==============================================================================
 source("00_common.R")
 pkg_needed("ggplot2")
 set_workdir()
-save_session_info("06_rekap.R")
+save_session_info("16_rekap.R")
 
 sp <- load_split()
 fo <- load_folds(sp)
@@ -32,7 +32,12 @@ ok_ho <- all(ho_df$Split_Fingerprint == sp$fingerprint) &&
          all(ho_df$N_Train == nrow(sp$train)) &&
          all(ho_df$N_Test == nrow(sp$test))
 
-if (!ok_cv || !ok_ho) {
+f_par <- file.path(OUT_ROOT, "tuning", "parameter_terpilih.csv")
+ok_par <- file.exists(f_par) && {
+  pr <- read.csv(f_par, stringsAsFactors = FALSE)
+  all(pr$Split_Fingerprint == sp$fingerprint) && all(pr$Fold_Fingerprint == fo$fold_fingerprint)
+}
+if (!ok_cv || !ok_ho || !ok_par) {
   stop("TIDAK SERAGAM! Terdapat perbedaan split/lipatan antarberkas. Jalankan ulang dari 00_preprocess.R.")
 }
 cat("-> LOLOS UJI KESERAGAMAN: seluruh 7 model memakai partisi & lipatan identik.\n")
@@ -65,7 +70,30 @@ cat("\n=== TABEL UTAMA ARTIKEL (PENGGANTI TABEL 9) ===\n")
 print(tabel_artikel_utama, row.names = FALSE)
 write.csv(tabel_artikel_utama, file.path(OUT_ROOT, "tabel_artikel_utama.csv"), row.names = FALSE)
 
-# Salin tabel uji statistik ke akar folder output_revisi agar mudah diakses
+# Tabel waktu: ms PER SAMPEL (kolom di 12_holdout_test.R bersatuan ms per 1.000 sampel)
+tabel_waktu <- data.frame(
+  Model = wkt_df$Model,
+  Waktu_Latih_dtk = wkt_df$Waktu_Latih_dtk,
+  Waktu_Pred_Total_dtk = wkt_df$Waktu_Pred_Total_dtk,
+  Waktu_Pred_ms_per_sampel = round(wkt_df$Waktu_Pred_Total_dtk / nrow(sp$test) * 1000, 4),
+  Throughput_Sampel_per_dtk = wkt_df$Throughput_Sampel_Per_Detik
+)
+tabel_waktu <- tabel_waktu[order(match(tabel_waktu$Model, MODEL_ORDER)), ]
+write.csv(tabel_waktu, file.path(OUT_ROOT, "tabel_artikel_waktu.csv"), row.names = FALSE)
+cat("\n=== TABEL WAKTU (ms per sampel) ===\n"); print(tabel_waktu, row.names = FALSE)
+
+# Salin hasil studi tambahan (bila sudah dijalankan)
+extra <- c(tabel_artikel_normalisasi = file.path(OUT_ROOT, "normalization_study", "studi_normalisasi.csv"),
+           tabel_artikel_vif         = file.path(OUT_ROOT, "feature_analysis", "vif_fitur.csv"),
+           tabel_artikel_pasangan    = file.path(OUT_ROOT, "feature_analysis", "pasangan_kelas_sulit.csv"),
+           tabel_artikel_reduksi     = file.path(OUT_ROOT, "feature_analysis", "reduksi_fitur.csv"),
+           tabel_artikel_ablasi      = file.path(OUT_ROOT, "feature_analysis", "ablasi_fitur.csv"))
+for (nm_e in names(extra)) {
+  if (file.exists(extra[[nm_e]])) file.copy(extra[[nm_e]], file.path(OUT_ROOT, paste0(nm_e, ".csv")), overwrite = TRUE)
+  else cat(sprintf("[PERINGATAN] %s belum ada -> jalankan skrip terkait.\n", basename(extra[[nm_e]])))
+}
+
+# Salin tabel uji statistik ke akar folder output agar mudah diakses
 if (file.exists(f_mcn)) file.copy(f_mcn, file.path(OUT_ROOT, "tabel_artikel_mcnemar.csv"), overwrite = TRUE)
 if (file.exists(f_fld)) file.copy(f_fld, file.path(OUT_ROOT, "tabel_artikel_uji_fold.csv"), overwrite = TRUE)
 

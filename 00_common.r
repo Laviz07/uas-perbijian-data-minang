@@ -4,7 +4,7 @@
 # Urutan eksekusi:
 #   00_preprocess.R -> 10_tuning.R -> 11_repeated_cv.R -> 12_holdout_test.R
 #   -> 13_stat_tests.R -> 14_normalization_study.R -> 15_feature_analysis.R
-#   -> 06_rekap.R
+#   -> 16_rekap.R
 #
 # Mode uji cepat (untuk verifikasi alur kode ~1-2 menit):
 #   Sys.setenv(DRYBEAN_QUICK = "1")
@@ -18,8 +18,10 @@ CV_K       <- 5
 CV_REPEATS <- 5
 SPLIT_FILE <- "data_split.rds"
 FOLDS_FILE <- "cv_folds.rds"
-OUT_ROOT   <- Sys.getenv("DRYBEAN_OUT", unset = "output_revisi")
 QUICK_MODE <- identical(Sys.getenv("DRYBEAN_QUICK"), "1")
+# Mode QUICK menulis ke folder terpisah agar tidak menimpa hasil resmi
+OUT_ROOT   <- Sys.getenv("DRYBEAN_OUT",
+                         unset = if (QUICK_MODE) "output_revisi_quick" else "output_revisi")
 
 MODEL_ORDER <- c("Naive Bayes", "Decision Tree", "KNN",
                  "Random Forest", "Bagging", "XGBoost", "SVM")
@@ -210,6 +212,58 @@ estimate_rbf_gamma <- function(x, seed = SEED_TUNE, max_n = 1000L) {
   med_d2 <- median(d2[d2 > 0])
   if (is.na(med_d2) || med_d2 <= 0) return(1 / ncol(x))
   1 / med_d2
+}
+
+# ------------------------------------------------------------------------------
+# 3b. TRANSFORMASI FITUR DI DALAM LIPATAN (dipakai 15_feature_analysis.R)
+#     Diletakkan di sini agar ikut ter-source oleh worker paralel di Windows.
+#     SEMUA langkah (termasuk peringkat importance Top-8) dihitung hanya dari
+#     x_tr/y_tr yang diberikan -> tidak ada kebocoran dari lipatan validasi/uji.
+# ------------------------------------------------------------------------------
+prep_feature_view <- function(mode_red, x_tr, y_tr, x_ev, sc_type, seed = SEED_TUNE) {
+  if (mode_red == "1_Semua_Fitur_16") {
+    sc <- fit_scaler(x_tr, sc_type)
+    return(list(tr = apply_scaler(x_tr, sc), ev = apply_scaler(x_ev, sc), n_feat = ncol(x_tr)))
+  }
+  if (mode_red == "2_Filter_Korelasi_095") {
+    drop_idx <- caret::findCorrelation(cor(x_tr), cutoff = 0.95)
+    keep <- if (length(drop_idx) > 0) names(x_tr)[-drop_idx] else names(x_tr)
+    sc <- fit_scaler(x_tr[, keep, drop = FALSE], sc_type)
+    return(list(tr = apply_scaler(x_tr[, keep, drop = FALSE], sc),
+                ev = apply_scaler(x_ev[, keep, drop = FALSE], sc),
+                n_feat = length(keep)))
+  }
+  if (mode_red == "3_PCA_95_Varians") {
+    pca <- prcomp(x_tr, center = TRUE, scale. = TRUE)
+    cum_var <- cumsum(pca$sdev^2) / sum(pca$sdev^2)
+    n_pc <- which(cum_var >= 0.95)[1]
+    tr_pc <- as.data.frame(pca$x[, seq_len(n_pc), drop = FALSE])
+    ev_pc <- as.data.frame(predict(pca, newdata = x_ev)[, seq_len(n_pc), drop = FALSE])
+    sc <- fit_scaler(tr_pc, sc_type)
+    return(list(tr = apply_scaler(tr_pc, sc), ev = apply_scaler(ev_pc, sc), n_feat = n_pc))
+  }
+  if (mode_red == "4_Top8_Permutation_Imp") {
+    # Peringkat dihitung ULANG pada data latih lipatan ini (bukan seluruh data latih)
+    set.seed(seed)
+    rf <- randomForest::randomForest(x = x_tr, y = y_tr, ntree = 100L, mtry = 4L, importance = TRUE)
+    imp <- randomForest::importance(rf)[, "MeanDecreaseAccuracy"]
+    top8 <- names(sort(imp, decreasing = TRUE))[1:8]
+    sc <- fit_scaler(x_tr[, top8, drop = FALSE], sc_type)
+    return(list(tr = apply_scaler(x_tr[, top8, drop = FALSE], sc),
+                ev = apply_scaler(x_ev[, top8, drop = FALSE], sc),
+                n_feat = 8L, cols = top8))
+  }
+  stop("Mode reduksi tidak dikenal: ", mode_red)
+}
+
+# Menjaga gamma SVM tetap "setara" antar skenario fitur: gamma hasil tuning (pada 16
+# fitur) dikalikan rasio skala jarak antara data tampilan fitur ini dan data 16 fitur.
+# Untuk 16 fitur rasionya = 1 (gamma tidak berubah).
+adapt_svm_params <- function(p, view_tr, x_tr_full_raw, sc_type) {
+  if (is.null(p$gamma) || is.na(p$gamma)) return(p)
+  ref <- apply_scaler(x_tr_full_raw, fit_scaler(x_tr_full_raw, sc_type))
+  p$gamma <- p$gamma * estimate_rbf_gamma(view_tr) / estimate_rbf_gamma(ref)
+  p
 }
 
 # ------------------------------------------------------------------------------

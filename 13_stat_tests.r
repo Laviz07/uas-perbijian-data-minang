@@ -62,10 +62,13 @@ mcnemar_rows <- lapply(pairs, function(pr) {
 
 mcnemar_df <- do.call(rbind, mcnemar_rows)
 mcnemar_df$p_value_holm <- p.adjust(mcnemar_df$p_value_raw, method = "holm")
+# Uji eksak (binomial) juga dikoreksi Holm; disarankan bila b + c kecil (< 25)
+mcnemar_df$p_value_exact_holm <- p.adjust(mcnemar_df$p_value_exact, method = "holm")
 mcnemar_df$Signifikan_Holm_05 <- ifelse(mcnemar_df$p_value_holm < 0.05, "Signifikan", "Tidak Signifikan")
 mcnemar_df$p_value_raw   <- round(mcnemar_df$p_value_raw, 6)
 mcnemar_df$p_value_exact <- round(mcnemar_df$p_value_exact, 6)
 mcnemar_df$p_value_holm  <- round(mcnemar_df$p_value_holm, 6)
+mcnemar_df$p_value_exact_holm <- round(mcnemar_df$p_value_exact_holm, 6)
 
 cat("\n=== HASIL UJI MCNEMAR (DATA UJI) ===\n")
 print(mcnemar_df[, c("Model_A", "Model_B", "Selisih_Benar_A_minus_B",
