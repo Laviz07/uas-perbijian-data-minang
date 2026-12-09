@@ -1,0 +1,14 @@
+# 1. File Bawaan R & RStudio (Wajib di-ignore agar tidak konflik antar-laptop)
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# 2. File Cache Tuning Internal yang Berat (tidak perlu masuk GitHub)
+**/cache_tuning_*.rds
+*.tmp
+
+# 3. File Sampah Sistem Operasi
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,8 @@
+"Model","Konfigurasi","Scaler","Jumlah_Lipatan","Acc_Mean","Acc_SD","Acc_CI95_NB_Lower","Acc_CI95_NB_Upper","Acc_CI95_Naive_Lower","Acc_CI95_Naive_Upper","F1_Mean","F1_SD","F1_CI95_NB_Lower","F1_CI95_NB_Upper","F1_CI95_Naive_Lower","F1_CI95_Naive_Upper","Mean_Waktu_Latih_dtk","Mean_Waktu_Pred_dtk","Split_Fingerprint","Fold_Fingerprint"
+"Naive Bayes","usekernel=FALSE, laplace=0, adjust=1","none",5,89.53,0.45,88.69,90.38,88.97,90.1,90.45,0.37,89.76,91.13,89.99,90.9,0.016,0.024,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"
+"Decision Tree","cp=0.00044, minsplit=20, maxdepth=15","none",5,91.31,0.52,90.33,92.28,90.66,91.96,92.47,0.71,91.15,93.78,91.59,93.34,0.054,0.004,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"
+"KNN","metric=Minkowski, k=7","minmax",5,92.09,0.23,91.66,92.52,91.81,92.38,93.25,0.38,92.54,93.97,92.78,93.73,0,24.998,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"
+"Random Forest","ntree=100, mtry=6, nodesize=1","none",5,92.44,0.74,91.07,93.82,91.53,93.36,93.63,0.66,92.4,94.86,92.81,94.45,1.144,0.03,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"
+"Bagging","ntree=150, nodesize=1","none",5,92.21,0.63,91.04,93.39,91.43,92.99,93.44,0.57,92.37,94.5,92.73,94.15,2.358,0.028,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"
+"XGBoost","eta=0.1, max_depth=6, subsample=0.8, colsample_bytree=0.8, nrounds=100","none",5,92.88,0.74,91.49,94.26,91.95,93.8,94.05,0.76,92.64,95.46,93.11,94.99,1.642,0.026,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"
+"SVM","kernel=Radial, cost=10, gamma=1","minmax",5,92.77,0.72,91.44,94.11,91.88,93.66,93.91,0.59,92.81,95,93.18,94.64,3.29,0.298,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320"

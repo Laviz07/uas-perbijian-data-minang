@@ -1,0 +1,15 @@
+"Skenario_Ablasi","Jumlah_Fitur","Model","Holdout_Akurasi","Holdout_Macro_F1","Salah_Dermason_Sira","Salah_Barbunya_Cali"
+"Semua_Fitur (16)",16,"SVM",93.13,94.32,102,24
+"Semua_Fitur (16)",16,"XGBoost",93.39,94.62,97,21
+"Hanya_Dimensi (6)",6,"SVM",91.36,92.76,117,31
+"Hanya_Dimensi (6)",6,"XGBoost",91.36,92.42,105,41
+"Hanya_Geometri (6)",6,"SVM",75.99,70.84,276,9
+"Hanya_Geometri (6)",6,"XGBoost",76.84,73.07,262,12
+"Hanya_Rasio_Bentuk (4)",4,"SVM",90.91,91.77,112,63
+"Hanya_Rasio_Bentuk (4)",4,"XGBoost",90.73,91.51,113,66
+"Tanpa_Dimensi (10)",10,"SVM",93.06,94.27,104,24
+"Tanpa_Dimensi (10)",10,"XGBoost",93.28,94.43,94,23
+"Tanpa_Geometri (10)",10,"SVM",92.39,93.7,108,24
+"Tanpa_Geometri (10)",10,"XGBoost",92.65,93.89,108,28
+"Tanpa_Rasio_Bentuk (12)",12,"SVM",92.69,93.85,96,28
+"Tanpa_Rasio_Bentuk (12)",12,"XGBoost",92.65,93.74,98,31

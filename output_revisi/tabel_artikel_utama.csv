@@ -1,0 +1,8 @@
+"Pendekatan_Algoritma","Konfigurasi_Terbaik","Perlakuan_Skala","CV_Akurasi_Mean_SD","CV_Acc_CI95_NB","CV_MacroF1_Mean_SD","CV_F1_CI95_NB","Holdout_Benar","Holdout_Akurasi_pct","Holdout_MacroF1_pct","Waktu_Latih_dtk","Waktu_Pred_dtk"
+"Naive Bayes","usekernel=FALSE, laplace=0, adjust=1","none","89.53 ± 0.45","[88.69, 90.38]","90.45 ± 0.37","[89.76, 91.13]","2446/2707",90.36,91.64,0.01,0.03
+"Decision Tree","cp=0.00044, minsplit=20, maxdepth=15","none","91.31 ± 0.52","[90.33, 92.28]","92.47 ± 0.71","[91.15, 93.78]","2490/2707",91.98,93.11,0.08,0
+"KNN","metric=Minkowski, k=7","minmax","92.09 ± 0.23","[91.66, 92.52]","93.25 ± 0.38","[92.54, 93.97]","2501/2707",92.39,93.58,0,50.79
+"Random Forest","ntree=100, mtry=6, nodesize=1","none","92.44 ± 0.74","[91.07, 93.82]","93.63 ± 0.66","[92.40, 94.86]","2515/2707",92.91,94.1,1.5,0.02
+"Bagging","ntree=150, nodesize=1","none","92.21 ± 0.63","[91.04, 93.39]","93.44 ± 0.57","[92.37, 94.50]","2529/2707",93.42,94.5,2.83,0.03
+"XGBoost","eta=0.1, max_depth=6, subsample=0.8, colsample_bytree=0.8, nrounds=100","none","92.88 ± 0.74","[91.49, 94.26]","94.05 ± 0.76","[92.64, 95.46]","2528/2707",93.39,94.62,2.01,0.03
+"SVM","kernel=Radial, cost=10, gamma=1","minmax","92.77 ± 0.72","[91.44, 94.11]","93.91 ± 0.59","[92.81, 95.00]","2521/2707",93.13,94.32,5.95,0.58
