@@ -1,8 +1,8 @@
 "Model","Scaler","Waktu_Latih_dtk","Waktu_Pred_Total_dtk","Waktu_Pred_Per_1000_Sampel_ms","Throughput_Sampel_Per_Detik"
-"Naive Bayes","none",0.01,0.03,11.08,90233.3
-"Decision Tree","none",0.08,0,0,NA
-"KNN","minmax",0,50.79,18762.47,53.3
-"Random Forest","none",1.5,0.02,7.39,135350
-"Bagging","none",2.83,0.03,11.08,90233.3
-"XGBoost","none",2.01,0.03,11.08,90233.3
-"SVM","minmax",5.95,0.58,214.26,4667.2
+"Naive Bayes","none",0.04,0.04,14.78,67675
+"Decision Tree","none",0.07,0.02,7.39,135350
+"KNN","minmax",0,74.12,27380.86,36.5
+"Random Forest","none",5.07,0.08,29.55,33837.5
+"Bagging","none",5.96,0.09,33.25,30077.8
+"XGBoost","none",3.65,0.03,11.08,90233.3
+"SVM","minmax",8.66,0.53,195.79,5107.5
