@@ -1,0 +1,17 @@
+"Fitur","VIF","Permutation_Importance","Gini_Importance","Jumlah_Korelasi_Tinggi_gt090"
+"EquivDiameter",310168.76,14.946,340.278,5
+"Compactness",273983.85,21.766,808.269,3
+"ShapeFactor3",198817,21.205,735.913,3
+"MajorAxisLength",86451.8,12.487,727.872,4
+"Area",77728.13,13.962,458.37,5
+"MinorAxisLength",76291.74,17.897,813.619,5
+"ConvexArea",74669.07,15.326,646.276,5
+"AspectRation",13555.77,18.078,553.857,3
+"Perimeter",3518.3,16.916,1003.357,5
+"ShapeFactor2",1254.4,14.503,386.198,0
+"Eccentricity",1192.18,16.157,610.763,3
+"ShapeFactor1",612.37,20.137,822.024,1
+"roundness",103.54,49.554,492.155,0
+"ShapeFactor4",66.99,31.892,285.209,0
+"Solidity",14.12,20.18,173.275,0
+"Extent",1.23,9.064,101.028,0

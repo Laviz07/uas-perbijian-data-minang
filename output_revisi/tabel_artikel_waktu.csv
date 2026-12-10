@@ -1,0 +1,8 @@
+"Model","Waktu_Latih_dtk","Waktu_Pred_Total_dtk","Waktu_Pred_ms_per_sampel","Throughput_Sampel_per_dtk"
+"Naive Bayes",0.04,0.04,0.0148,67675
+"Decision Tree",0.07,0.02,0.0074,135350
+"KNN",0,74.12,27.3809,36.5
+"Random Forest",5.07,0.08,0.0296,33837.5
+"Bagging",5.96,0.09,0.0332,30077.8
+"XGBoost",3.65,0.03,0.0111,90233.3
+"SVM",8.66,0.53,0.1958,5107.5

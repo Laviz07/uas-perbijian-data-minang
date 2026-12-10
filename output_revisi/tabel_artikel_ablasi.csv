@@ -1,0 +1,15 @@
+"Skenario_Ablasi","Jumlah_Fitur","Model","CV_Akurasi_Mean","CV_Macro_F1_Mean","CV_Macro_F1_SD","CV_Salah_Dermason_Sira_per_Lipatan","CV_Salah_Barbunya_Cali_per_Lipatan","Holdout_Akurasi","Holdout_Macro_F1","Holdout_Salah_Dermason_Sira","Holdout_Salah_Barbunya_Cali"
+"Semua_Fitur (16)",16,"SVM",92.92,94.03,0.35,68.48,16.92,93.24,94.42,100,23
+"Semua_Fitur (16)",16,"XGBoost",92.78,93.96,0.47,70.12,15.04,93.06,94.38,106,22
+"Hanya_Dimensi (6)",6,"SVM",91.64,92.77,0.47,74.2,23.68,92.43,93.59,98,28
+"Hanya_Dimensi (6)",6,"XGBoost",90.9,91.89,0.43,74,32.28,91.36,92.54,110,37
+"Hanya_Geometri (6)",6,"SVM",77.64,74.42,0.88,187.8,9.72,78.65,75.54,257,10
+"Hanya_Geometri (6)",6,"XGBoost",75.58,72.52,0.78,204.28,11.52,77.72,74.14,257,8
+"Hanya_Rasio_Bentuk (4)",4,"SVM",90.11,90.69,0.4,77.96,54.6,91.02,91.74,108,66
+"Hanya_Rasio_Bentuk (4)",4,"XGBoost",89.38,90.02,0.44,83.4,59.84,90.99,91.74,110,64
+"Tanpa_Dimensi (10)",10,"SVM",92.93,94.06,0.36,68.48,16.08,93.31,94.53,98,21
+"Tanpa_Dimensi (10)",10,"XGBoost",92.69,93.91,0.45,72.52,15.04,93.42,94.6,96,21
+"Tanpa_Geometri (10)",10,"SVM",92.27,93.38,0.45,73.8,19.96,92.91,94.14,107,24
+"Tanpa_Geometri (10)",10,"XGBoost",91.41,92.45,0.51,77.12,30,92.61,93.88,108,26
+"Tanpa_Rasio_Bentuk (12)",12,"SVM",92.33,93.37,0.53,68.48,22.96,93.2,94.33,93,26
+"Tanpa_Rasio_Bentuk (12)",12,"XGBoost",91.82,92.86,0.46,70.96,25.84,92.5,93.67,102,31

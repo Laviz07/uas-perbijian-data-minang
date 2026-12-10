@@ -1,8 +1,8 @@
 "Model","Scaler","Konfigurasi","CV_Macro_F1","CV_Akurasi","Split_Fingerprint","Fold_Fingerprint","cp","minsplit","maxdepth","usekernel","laplace","adjust","metric","k","kernel","cost","gamma","degree","coef0","ntree","mtry","nodesize","eta","max_depth","subsample","colsample_bytree","nrounds"
-"Naive Bayes","none","usekernel=FALSE, laplace=0, adjust=1",90.4464,89.5349,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,FALSE,0,1,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
-"Decision Tree","none","cp=0.00044, minsplit=20, maxdepth=15",92.4671,91.3066,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",0.00044,20,15,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
-"KNN","minmax","metric=Minkowski, k=7",93.2517,92.0911,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,"Minkowski",7,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
-"Random Forest","none","ntree=100, mtry=6, nodesize=1",93.6289,92.4417,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,100,6,1,NA,NA,NA,NA,NA
-"Bagging","none","ntree=150, nodesize=1",93.4394,92.211,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,150,NA,1,NA,NA,NA,NA,NA
-"XGBoost","none","eta=0.1, max_depth=6, subsample=0.8, colsample_bytree=0.8, nrounds=100",94.0524,92.8755,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,0.1,6,0.8,0.8,100
-"SVM","minmax","kernel=Radial, cost=10, gamma=1",93.9099,92.774,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,"Radial",10,1,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"Naive Bayes","none","usekernel=FALSE, laplace=0, adjust=1",90.4506,89.5367,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,FALSE,0,1,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"Decision Tree","none","cp=0.00044, minsplit=10, maxdepth=10",92.3868,91.2145,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",0.00044,10,10,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"KNN","minmax","metric=Minkowski, k=9",93.2768,92.0505,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,"Minkowski",9,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"Random Forest","none","ntree=200, mtry=8, nodesize=1",93.5399,92.4067,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,200,8,1,NA,NA,NA,NA,NA
+"Bagging","none","ntree=200, nodesize=5",93.4447,92.2905,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,200,NA,5,NA,NA,NA,NA,NA
+"XGBoost","none","eta=0.1, max_depth=6, subsample=0.8, colsample_bytree=1, nrounds=100",93.9561,92.7814,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,0.1,6,0.8,1,100
+"SVM","minmax","kernel=Radial, cost=100, gamma=1",94.0322,92.9235,"tr10836-te2707-id18343353","k5-r5-s123-tr1174297320",NA,NA,NA,NA,NA,NA,NA,NA,"Radial",100,1,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
